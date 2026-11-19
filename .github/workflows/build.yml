@@ -1,0 +1,41 @@
+name: Build APK from ZIP
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Unzip project
+        run: unzip -q Uncensored-Local-AI-Multiplatform-main.zip
+
+      - name: Setup Java JDK
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '21'
+
+      - name: Setup Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: 'stable'
+          cache: true
+
+      - name: Get dependencies
+        working-directory: Uncensored-Local-AI-Multiplatform-main
+        run: flutter pub get
+
+      - name: Build APK (arm64)
+        working-directory: Uncensored-Local-AI-Multiplatform-main
+        run: flutter build apk --release --target-platform android-arm64
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: app-arm64-release
+          path: Uncensored-Local-AI-Multiplatform-main/build/app/outputs/flutter-apk/*.apk
